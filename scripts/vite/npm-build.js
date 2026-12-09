@@ -51,20 +51,30 @@ const LIBRARY_PACKAGES = [
 const LEXICAL_PACKAGE_PATTERN = /^(?:lexical|@lexical\/.+)$/;
 
 /**
+ * Pattern matching the *resolved* IDs of the Lexical packages, e.g.
+ * `/…/node_modules/lexical/dist/Lexical.prod.js`. Rolldown also calls `external` with the resolved
+ * ID (not only the bare specifier), and a Lexical copy bundled through its resolved ID would be a
+ * second copy next to the consumer’s own one — which is exactly what `LEXICAL_PACKAGE_PATTERN`
+ * above prevents for bare specifiers.
+ */
+const LEXICAL_RESOLVED_PATTERN = /node_modules\/(?:lexical|@lexical\/[^/]+)\//;
+
+/**
  * All the packages the npm build leaves to the consumer’s bundler.
  */
 const NPM_EXTERNAL_PACKAGES = [...SHIKI_PACKAGES, ...LIBRARY_PACKAGES];
 
 /**
  * Check whether a module is imported from one of the {@link NPM_EXTERNAL_PACKAGES} or is a Lexical
- * package. An import with a query, like the Leaflet marker icon imported with `?url`, is an asset
- * bundled with the app.
+ * package, either by its bare specifier or by its resolved ID. An import with a query, like the
+ * Leaflet marker icon imported with `?url`, is an asset bundled with the app.
  * @param {string} id Module ID.
  * @returns {boolean} Result.
  */
 const isNpmExternal = (id) =>
   !id.includes('?') &&
   (LEXICAL_PACKAGE_PATTERN.test(id) ||
+    LEXICAL_RESOLVED_PATTERN.test(id) ||
     NPM_EXTERNAL_PACKAGES.some((name) => id === name || id.startsWith(`${name}/`)));
 
 /**

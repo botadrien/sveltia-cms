@@ -41,19 +41,32 @@ const LIBRARY_PACKAGES = [
 ];
 
 /**
+ * Pattern matching the Lexical packages (`lexical` and `@lexical/*`), by their bare specifier
+ * (`@lexical/markdown`) or their resolved ID (`/…/node_modules/lexical/dist/Lexical.prod.js`, which
+ * Rolldown also passes to `external`). Unlike the other libraries, the npm build never bundles
+ * them: the node classes registered through `CMS.registerEditorComponent()` come from the
+ * consumer's own Lexical copy, and a node class must be identical to the class the editor
+ * registered — bundling a second copy would break that check (Lexical error #365, “Type … does not
+ * match registered node with the same type”). Sharing one copy is also what makes
+ * `register(editor)` hooks and transformers work across packages.
+ */
+const LEXICAL_PACKAGE_PATTERN = /(?:^|node_modules\/)(?:lexical|@lexical\/[^/]+)(?:\/|$)/;
+/**
  * All the packages the npm build leaves to the consumer’s bundler.
  */
 const NPM_EXTERNAL_PACKAGES = [...SHIKI_PACKAGES, ...LIBRARY_PACKAGES];
 
 /**
- * Check whether a module is imported from one of the {@link NPM_EXTERNAL_PACKAGES}. An import with
- * a query, like the Leaflet marker icon imported with `?url`, is an asset bundled with the app.
+ * Check whether a module is imported from one of the {@link NPM_EXTERNAL_PACKAGES} or is a Lexical
+ * package (see {@link LEXICAL_PACKAGE_PATTERN}). An import with a query, like the Leaflet marker
+ * icon imported with `?url`, is an asset bundled with the app.
  * @param {string} id Module ID.
  * @returns {boolean} Result.
  */
 const isNpmExternal = (id) =>
   !id.includes('?') &&
-  NPM_EXTERNAL_PACKAGES.some((name) => id === name || id.startsWith(`${name}/`));
+  (LEXICAL_PACKAGE_PATTERN.test(id) ||
+    NPM_EXTERNAL_PACKAGES.some((name) => id === name || id.startsWith(`${name}/`)));
 
 /**
  * Get the dependencies of the npm build: the {@link SHIKI_PACKAGES}, pinned to the versions the
@@ -88,6 +101,11 @@ export const getNpmDependencies = async (appDependencies) => {
 
       return [name, version];
     }),
+    // Lexical packages are external, see LEXICAL_PACKAGE_PATTERN: the version comes from the UI
+    // package when it depends on the package, from the CMS otherwise
+    ...Object.keys({ ...appDependencies, ...uiDependencies })
+      .filter((name) => LEXICAL_PACKAGE_PATTERN.test(name))
+      .map((name) => [name, uiDependencies[name] ?? appDependencies[name]]),
   ]);
 };
 

@@ -43,22 +43,20 @@ const LIBRARY_PACKAGES = [
 /**
  * Pattern matching the Lexical packages (`lexical` and `@lexical/*`). Unlike the other libraries,
  * the npm build never bundles them: the node classes registered with `CMS.registerLexicalNode()`
- * come from the consumer’s own Lexical copy, and a node class must be identical to the class the
+ * come from the consumer's own Lexical copy, and a node class must be identical to the class the
  * editor registered — bundling a second copy of Lexical would break that check (Lexical error #365,
  * “Type … does not match registered node with the same type”). Sharing one copy is also what makes
  * `register(editor)` hooks and transformers work across packages.
  */
 const LEXICAL_PACKAGE_PATTERN = /^(?:lexical|@lexical\/.+)$/;
-
 /**
  * Pattern matching the *resolved* IDs of the Lexical packages, e.g.
  * `/…/node_modules/lexical/dist/Lexical.prod.js`. Rolldown also calls `external` with the resolved
  * ID (not only the bare specifier), and a Lexical copy bundled through its resolved ID would be a
- * second copy next to the consumer’s own one — which is exactly what `LEXICAL_PACKAGE_PATTERN`
+ * second copy next to the consumer's own one — which is exactly what `LEXICAL_PACKAGE_PATTERN`
  * above prevents for bare specifiers.
  */
 const LEXICAL_RESOLVED_PATTERN = /node_modules\/(?:lexical|@lexical\/[^/]+)\//;
-
 /**
  * All the packages the npm build leaves to the consumer’s bundler.
  */
@@ -110,15 +108,15 @@ export const getNpmDependencies = async (appDependencies) => {
 
       return [name, version];
     }),
-    // Lexical packages are external, see LEXICAL_PACKAGE_PATTERN: the version comes from Svelia
-    // UI when it depends on the package, from the CMS otherwise
+    // Lexical packages are external, see LEXICAL_PACKAGE_PATTERN: the version comes from the UI
+    // package when it depends on the package, from the CMS otherwise
     ...Object.keys({ ...appDependencies, ...uiDependencies })
       .filter((name) => LEXICAL_PACKAGE_PATTERN.test(name))
       .map((name) => {
         const version = uiDependencies[name] ?? appDependencies[name];
 
         if (!version) {
-          throw new Error(`Neither the CMS nor Svelia UI depends on ${name}.`);
+          throw new Error(`Neither the CMS nor the UI package depends on ${name}.`);
         }
 
         return [name, version];

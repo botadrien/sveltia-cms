@@ -3164,7 +3164,10 @@
  * e.g. a DSFR component whose `createDOM()` returns the actual DSFR markup. The node is registered
  * in every Markdown/RichText field where the component is enabled with the `editor_components`
  * option, and its transformer takes part in the Markdown import, export, paste and keyboard
- * shortcuts. The component is listed in the editor’s Insert menu unless `trigger` is `button`.
+ * shortcuts. The component is listed in the editor's Insert menu unless `trigger` is `button`.
+ * The node class must come from the same Lexical copy as the editor's (Lexical error #365), which
+ * the npm build guarantees by leaving the Lexical packages to the consumer's bundler; the CDN
+ * bundle ships its own Lexical copy, so this API requires the npm package.
  * @typedef {object} LexicalNodeDefinition
  * @property {string} id Unique identifier for the node, e.g. `dsfr-alert`. Like a custom editor
  * component, the ID is prefixed with `x-` in the field configuration, e.g. `x-dsfr-alert`.
@@ -3183,12 +3186,12 @@
  * node instance when the component is inserted from the toolbar or the plain text mode. Default:
  * `() => new node()`.
  * @property {Transformer} transformer Markdown transformer of the node, e.g. a
- * `MultilineElementTransformer` for a `:::…:::` container. It is applied before the editor’s own
+ * `MultilineElementTransformer` for a `:::…:::` container. It is applied before the editor's own
  * transformers, on Markdown import, export, paste and keyboard shortcuts.
  * @property {() => string} [createMarkdown] Function returning the Markdown inserted when the
  * component is chosen in the plain text mode. Default: a new node created with `createNode` is
  * exported with `transformer`.
- * @property {RegExp} [pattern] Regular expression matching the component’s Markdown, used to build
+ * @property {RegExp} [pattern] Regular expression matching the component's Markdown, used to build
  * its preview with `toPreview`. The `g` flag is ignored.
  * @property {EditorComponentDefinition['toPreview']} [toPreview] Function rendering the component
  * preview from the `pattern` match.

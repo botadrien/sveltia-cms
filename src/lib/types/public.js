@@ -1,6 +1,8 @@
 /**
  * @import { ComponentType, ReactElement } from 'react';
  * @import { List, MapOf } from 'immutable';
+ * @import { Klass, LexicalEditor, LexicalNode } from 'lexical';
+ * @import { Transformer } from '@lexical/markdown';
  */
 
 /**
@@ -3153,6 +3155,49 @@
  * `inline`.
  * @typedef {EditorComponentDefinition | InlineEditorComponentDefinition}
  * CustomEditorComponentDefinition
+ */
+
+/**
+ * Custom Lexical node options passed to `CMS.registerLexicalNode()`. Unlike
+ * `CMS.registerEditorComponent()`, which builds a form-based component from `fields`, this API
+ * takes a Lexical node class as is, so the node renders itself in the rich text editor (WYSIWYG),
+ * e.g. a DSFR component whose `createDOM()` returns the actual DSFR markup. The node is registered
+ * in every Markdown/RichText field where the component is enabled with the `editor_components`
+ * option, and its transformer takes part in the Markdown import, export, paste and keyboard
+ * shortcuts. The component is listed in the editor’s Insert menu unless `trigger` is `button`.
+ * @typedef {object} LexicalNodeDefinition
+ * @property {string} id Unique identifier for the node, e.g. `dsfr-alert`. Like a custom editor
+ * component, the ID is prefixed with `x-` in the field configuration, e.g. `x-dsfr-alert`.
+ * @property {string} [label] Label of the component to be displayed in the editor UI. Default: the
+ * `id` value.
+ * @property {string} [icon] Name of a [Material Symbols
+ * icon](https://fontsource.org/fonts/material-symbols-outlined/glyphs) to be displayed in the
+ * editor UI.
+ * @property {'menuitem' | 'button'} [trigger] Trigger UI of the component. Default: `menuitem`. A
+ * menu item is placed under the Insert menu, while a button is placed directly on the toolbar.
+ * @property {Klass<LexicalNode>} node Lexical node class, e.g. an `ElementNode` subclass. It has to
+ * implement `static getType()`, `static clone()`, `createDOM()`, `updateDOM()`, `exportJSON()`
+ * and `static importJSON()`. To support the HTML format, it also implements `importDOM` and
+ * `exportDOM`.
+ * @property {(props?: Record<string, any>) => LexicalNode} [createNode] Function creating a new
+ * node instance when the component is inserted from the toolbar or the plain text mode. Default:
+ * `() => new node()`.
+ * @property {Transformer} transformer Markdown transformer of the node, e.g. a
+ * `MultilineElementTransformer` for a `:::…:::` container. It is applied before the editor’s own
+ * transformers, on Markdown import, export, paste and keyboard shortcuts.
+ * @property {() => string} [createMarkdown] Function returning the Markdown inserted when the
+ * component is chosen in the plain text mode. Default: a new node created with `createNode` is
+ * exported with `transformer`.
+ * @property {RegExp} [pattern] Regular expression matching the component’s Markdown, used to build
+ * its preview with `toPreview`. The `g` flag is ignored.
+ * @property {EditorComponentDefinition['toPreview']} [toPreview] Function rendering the component
+ * preview from the `pattern` match.
+ * @property {(editor: LexicalEditor) => void | (() => void)} [register] Function called with the
+ * Lexical editor instance of each rich text field the component is enabled in, e.g. to register
+ * update listeners or an external overlay UI. It can return a cleanup function, called when the
+ * editor is destroyed or the field configuration changes.
+ * @see https://lexical.dev/docs/concepts/nodes
+ * @see https://lexical.dev/docs/packages/lexical-markdown#transformers
  */
 
 /**

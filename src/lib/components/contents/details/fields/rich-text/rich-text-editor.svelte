@@ -55,6 +55,7 @@
   import { syncValues, watch } from '$lib/services/utils/state.svelte';
 
   /**
+   * @import { LexicalEditor } from 'lexical';
    * @import { ImageEntry } from '$lib/services/contents/fields/rich-text/images';
    * @import { FieldEditorProps, SelectedResource } from '$lib/types/private';
    * @import {
@@ -364,6 +365,60 @@
   // effect, causing a `derived_inert` warning.
   $effect(() => () => {
     window.clearTimeout(cleanupTimeout);
+  });
+
+  // Call the `register` hook of the nodes registered with `CMS.registerLexicalNode()` with the
+  // Lexical editor instance, once its root element is rendered, e.g. to attach an overlay UI or
+  // register keyboard commands. The editor is recreated when the field configuration changes, so
+  // the hook is called again with the new instance
+  $effect(() => {
+    const defs = components.filter(
+      (component) => typeof (/** @type {any} */ (component).register) === 'function',
+    );
+
+    if (!wrapper || defs.length === 0) {
+      return undefined;
+    }
+
+    /** @type {LexicalEditor | undefined} */
+    let editor;
+    /** @type {(() => void)[]} */
+    const cleanups = [];
+
+    /**
+     * Call the `register` hooks if the Lexical root element is rendered and its editor hasn’t been
+     * given yet.
+     */
+    const attach = () => {
+      const root = wrapper.querySelector('[data-lexical-editor]');
+      const found = root ? getNearestEditorFromDOMNode(root) : undefined;
+
+      if (!found || found === editor) {
+        return;
+      }
+
+      editor = found;
+
+      defs.forEach((def) => {
+        const cleanup = /** @type {any} */ (def).register?.(editor);
+
+        if (typeof cleanup === 'function') {
+          cleanups.push(cleanup);
+        }
+      });
+    };
+
+    attach();
+
+    // The editor is created after this effect first runs, within the TextEditor component
+    const observer = new MutationObserver(attach);
+
+    observer.observe(wrapper, { childList: true, subtree: true });
+
+    return () => {
+      observer.disconnect();
+      cleanups.forEach((cleanup) => cleanup());
+    };
   });
 
   // While the editor holds a change made by the user, register it as a pending update: the editor

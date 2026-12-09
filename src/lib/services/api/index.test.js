@@ -22,6 +22,9 @@ vi.mock('./methods/register-event-listener', () => ({
 vi.mock('./methods/register-field-type', () => ({
   registerFieldType: vi.fn(),
 }));
+vi.mock('./methods/register-lexical-node', () => ({
+  registerLexicalNode: vi.fn(),
+}));
 vi.mock('./methods/register-preview-style', () => ({
   registerPreviewStyle: vi.fn(),
 }));
@@ -141,6 +144,10 @@ describe('CMS - supported methods', () => {
 
   test('registerEventListener method is accessible', () => {
     expect(typeof CMS.registerEventListener).toBe('function');
+  });
+
+  test('registerLexicalNode method is accessible', () => {
+    expect(typeof CMS.registerLexicalNode).toBe('function');
   });
 
   test('registerCustomPage method is accessible', () => {

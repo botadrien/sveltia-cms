@@ -68,6 +68,7 @@ words:
   - discardable
   - dompurify
   - Draggability
+  - dsfr
   - embeddable
   - esbuild
   - esrap
@@ -113,6 +114,7 @@ words:
   - jSquash
   - keymap
   - keyvalue
+  - Klass
   - Kohei
   - kyoshino
   - latlng

@@ -427,9 +427,9 @@ export const getComponentDef = (name) => {
 
     const customComponentDef = isInlinePatternComponent(registeredDef)
       ? resolveInlinePatternComponent(registeredDef)
-      : // A node registered with `CMS.registerLexicalNode()` has no `fields` or `toBlock`; cast it
-        // to the resolved shape, carrying its Lexical features (`node`, `transformer`, …) along
-        /** @type {ResolvedEditorComponentDefinition} */ (/** @type {unknown} */ (registeredDef));
+      : // A definition with `node` and `transformer` (a Lexical node) is already in the resolved
+        // shape; its Lexical features (`node`, `transformer`, …) are carried along as they are
+        /** @type {ResolvedEditorComponentDefinition} */ (registeredDef);
 
     // Add a prefix to the component ID to avoid conflicts with built-in components and Lexical’s
     // built-in node types, such as `code`.

@@ -3007,6 +3007,9 @@
  * editor UI.
  * @property {'menuitem' | 'button'} [trigger] Trigger UI of the component. Default: `menuitem`. A
  * menu item is placed under the Insert menu, while a button is placed directly on the toolbar.
+ * @property {boolean} [enabledByDefault] Whether the component is enabled in every RichText and
+ * Markdown field, even when the `editor_components` option (of the field or of the
+ * `field_defaults.richtext` defaults) lists other components. Default: `false`.
  * @property {boolean} [collapsed] Whether to collapse the object by default (`block` mode only).
  * Default: `false`.
  * @property {EditorComponentMode} [mode] Editing mode for the component. `block` (default) renders
@@ -3112,6 +3115,9 @@
  * icon](https://fontsource.org/fonts/material-symbols-outlined/glyphs) to be displayed in the
  * editor UI.
  * @property {'inline'} type Component type, which must be `inline`.
+ * @property {boolean} [enabledByDefault] Whether the component is enabled in every RichText and
+ * Markdown field, even when the `editor_components` option (of the field or of the
+ * `field_defaults.richtext` defaults) lists other components. Default: `false`.
  * @property {RegExp} pattern Regular expression to find the component within a paragraph, e.g.
  * `/\[\[(?<page>[^\]]+)\]\]/` for a wikilink. A leading `^` is ignored, and so are the `g` and
  * `y` flags. Use a non-greedy quantifier, like `.+?`, or a specific character class, so the match
@@ -3150,27 +3156,28 @@
  */
 
 /**
- * Custom rich text editor component options passed to `CMS.registerEditorComponent()`: either a
- * field-based component, or a pattern-based inline component with the `type` option set to
- * `inline`.
- * @typedef {EditorComponentDefinition | InlineEditorComponentDefinition}
+ * Custom rich text editor component options passed to `CMS.registerEditorComponent()`: a
+ * field-based component, a pattern-based inline component with the `type` option set to `inline`,
+ * or a Lexical node with the `node` and `transformer` options.
+ * @typedef {EditorComponentDefinition | InlineEditorComponentDefinition | LexicalNodeDefinition}
  * CustomEditorComponentDefinition
  */
 
 /**
- * Custom Lexical node options passed to `CMS.registerLexicalNode()`. Unlike
- * `CMS.registerEditorComponent()`, which builds a form-based component from `fields`, this API
- * takes a Lexical node class as is, so the node renders itself in the rich text editor (WYSIWYG),
- * e.g. a DSFR component whose `createDOM()` returns the actual DSFR markup. The node is registered
- * in every Markdown/RichText field where the component is enabled with the `editor_components`
- * option, and its transformer takes part in the Markdown import, export, paste and keyboard
- * shortcuts. The component is listed in the editor's Insert menu unless `trigger` is `button`.
+ * Custom Lexical node options passed to `CMS.registerEditorComponent()` with the `node` and
+ * `transformer` options. Unlike a field-based component, which builds a form-based component from
+ * `fields`, a Lexical node class is taken as is, so the node renders itself in the rich text editor
+ * (WYSIWYG), e.g. a custom component whose `createDOM()` returns its actual markup. The node is
+ * registered in every Markdown/RichText field where the component is enabled with the
+ * `editor_components` option (or in every field if `enabledByDefault` is set), and its transformer
+ * takes part in the Markdown import, export, paste and keyboard shortcuts. The component is listed
+ * in the editor's Insert menu unless `trigger` is `button`.
  * The node class must come from the same Lexical copy as the editor's (Lexical error #365), which
  * the npm build guarantees by leaving the Lexical packages to the consumer's bundler; the CDN
- * bundle ships its own Lexical copy, so this API requires the npm package.
+ * bundle ships its own Lexical copy, so a Lexical node requires the npm package.
  * @typedef {object} LexicalNodeDefinition
- * @property {string} id Unique identifier for the node, e.g. `dsfr-alert`. Like a custom editor
- * component, the ID is prefixed with `x-` in the field configuration, e.g. `x-dsfr-alert`.
+ * @property {string} id Unique identifier for the node, e.g. `callout`. Like a custom editor
+ * component, the ID is prefixed with `x-` in the field configuration, e.g. `x-callout`.
  * @property {string} [label] Label of the component to be displayed in the editor UI. Default: the
  * `id` value.
  * @property {string} [icon] Name of a [Material Symbols
@@ -3178,6 +3185,9 @@
  * editor UI.
  * @property {'menuitem' | 'button'} [trigger] Trigger UI of the component. Default: `menuitem`. A
  * menu item is placed under the Insert menu, while a button is placed directly on the toolbar.
+ * @property {boolean} [enabledByDefault] Whether the node is enabled in every RichText and
+ * Markdown field, even when the `editor_components` option (of the field or of the
+ * `field_defaults.richtext` defaults) lists other components. Default: `false`.
  * @property {Klass<LexicalNode>} node Lexical node class, e.g. an `ElementNode` subclass. It has to
  * implement `static getType()`, `static clone()`, `createDOM()`, `updateDOM()`, `exportJSON()`
  * and `static importJSON()`. To support the HTML format, it also implements `importDOM` and

@@ -10,15 +10,15 @@ import { SvelteMap } from 'svelte/reactivity';
  * CustomFieldSummary,
  * CustomPreviewTemplate,
  * CustomEditorComponentDefinition,
- * LexicalNodeDefinition,
  * StringTransformer,
  * } from '$lib/types/public';
  */
 
 /**
- * Custom components registered using the `CMS.registerEditorComponent` and
- * `CMS.registerLexicalNode` APIs.
- * @type {Map<string, CustomEditorComponentDefinition | LexicalNodeDefinition>}
+ * Custom components registered using the `CMS.registerEditorComponent` API: field-based
+ * components, pattern-based inline components, and Lexical nodes (definitions with the `node` and
+ * `transformer` options).
+ * @type {Map<string, CustomEditorComponentDefinition>}
  * @see https://decapcms.org/docs/custom-widgets/#registereditorcomponent
  * @see https://sveltiacms.app/docs/api/editor-components
  */

@@ -1,6 +1,7 @@
 import { $getSelection as getSelection } from 'lexical';
 
 import { createCustomNodeClass } from '$lib/components/contents/details/fields/rich-text/custom-node';
+import { isLexicalNodeDefinition } from '$lib/services/contents/fields/rich-text/components/lexical-node';
 import { createTransformer } from '$lib/services/contents/fields/rich-text/components/transformers';
 import { getOrCreate } from '$lib/services/utils/cache';
 
@@ -37,12 +38,12 @@ export const featureCacheMap = new Map();
  * @see https://sveltiacms.app/docs/api/editor-components
  */
 export const createLexicalNodeFeatures = (componentDef) => {
-  // A node registered with `CMS.registerLexicalNode()` brings its own node class and transformer,
-  // used as they are: the node renders itself in the editor (e.g. a DSFR component), instead of a
-  // form-based component built from `fields`
-  const { node: NodeClass, createNode, transformer } = componentDef;
+  // A Lexical node definition (with `node` and `transformer`) brings its own node class and
+  // transformer, used as they are: the node renders itself in the editor (e.g. a custom component),
+  // instead of a form-based component built from `fields`
+  if (isLexicalNodeDefinition(componentDef)) {
+    const { node: NodeClass, createNode, transformer } = componentDef;
 
-  if (NodeClass && transformer) {
     return {
       node: NodeClass,
       createNode: createNode ?? (() => new NodeClass()),

@@ -2749,9 +2749,10 @@
  */
 
 /**
- * Lexical node features of a component resolved with `getComponentDef()`. Always set for a node
- * registered with `CMS.registerLexicalNode()`; built from the definition otherwise. Optional here
- * so that the field-based component shape stays assignable.
+ * Lexical node features of a component resolved with `getComponentDef()`. Always set for a
+ * definition registered with the `node` and `transformer` options of
+ * `CMS.registerEditorComponent()`; built from the definition otherwise. Optional here so that the
+ * field-based component shape stays assignable.
  * @typedef {object} ResolvedLexicalNodeFeatures
  * @property {Klass<LexicalNode>} [node] Lexical node class implementation.
  * @property {(props?: Record<string, any>) => LexicalNode} [createNode] Function to create a new
@@ -2766,9 +2767,10 @@
 /**
  * Editor component definition resolved with `getComponentDef()`. A pattern-based inline component
  * is converted to the shape of a field-based one without fields, with its own options kept in
- * `inlinePattern`. A node registered with `CMS.registerLexicalNode()` is cast to this type at the
- * boundary; its own `node` class, `transformer` and other Lexical features are carried along, and
- * consumed as they are by the text editor.
+ * `inlinePattern`. A definition with the `node` and `transformer` options (a Lexical node,
+ * narrowed with `isLexicalNodeDefinition()`) is already in the resolved shape; its own `node`
+ * class, `transformer` and other Lexical features are carried along, and consumed as they are by
+ * the text editor.
  * @typedef {EditorComponentDefinition & { inlinePattern?: InlinePatternOptions } &
  * ResolvedLexicalNodeFeatures} ResolvedEditorComponentDefinition
  */

@@ -42,8 +42,9 @@ const LIBRARY_PACKAGES = [
 
 /**
  * Pattern matching the Lexical packages (`lexical` and `@lexical/*`). Unlike the other libraries,
- * the npm build never bundles them: the node classes registered with `CMS.registerLexicalNode()`
- * come from the consumer's own Lexical copy, and a node class must be identical to the class the
+ * the npm build never bundles them: the node classes registered through
+ * `CMS.registerEditorComponent()` come from the consumer's own Lexical copy, and a node class must
+ * be identical to the class the
  * editor registered — bundling a second copy of Lexical would break that check (Lexical error #365,
  * “Type … does not match registered node with the same type”). Sharing one copy is also what makes
  * `register(editor)` hooks and transformers work across packages.

@@ -191,7 +191,7 @@ describe('EditorComponent', () => {
   });
 });
 
-describe('createLexicalNodeFeatures with a CMS.registerLexicalNode() definition', () => {
+describe('createLexicalNodeFeatures with a Lexical node definition (`node` + `transformer`)', () => {
   // eslint-disable-next-line jsdoc/require-jsdoc
   function LexicalTestNode() {}
 

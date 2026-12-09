@@ -3201,8 +3201,12 @@
  * preview from the `pattern` match.
  * @property {(editor: LexicalEditor) => void | (() => void)} [register] Function called with the
  * Lexical editor instance of each rich text field the component is enabled in, e.g. to register
- * update listeners or an external overlay UI. It can return a cleanup function, called when the
- * editor is destroyed or the field configuration changes.
+ * update listeners, commands or transforms, or an external overlay UI. It runs in the `register`
+ * phase of a Lexical extension built for the node, while the editor is being created and before
+ * its initial content is set, so registered transforms also apply to imported content. The root
+ * element isn’t set yet: use `editor.registerRootListener()` for UI anchored to it. The function
+ * can return a cleanup function, called when the editor is destroyed or the field configuration
+ * changes.
  * @see https://lexical.dev/docs/concepts/nodes
  * @see https://lexical.dev/docs/packages/lexical-markdown#transformers
  */

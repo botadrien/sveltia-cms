@@ -67,7 +67,7 @@
     "@lexical/markdown": "^0.54.0",
     "@sindresorhus/transliterate": "^3.1.0",
     "@sveltia/i18n": "^1.5.0",
-    "@sveltia/ui": "github:botadrien/sveltia-ui#feat/expose-lexical-editor",
+    "@sveltia/ui": "github:botadrien/sveltia-ui#52c9a93ae06b8c4c1b9a892927c6e8e7e728c8a2",
     "@sveltia/utils": "^0.13.2",
     "buffer": "^6.0.3",
     "create-react-class": "^15.7.0",

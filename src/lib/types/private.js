@@ -2759,8 +2759,9 @@
  * node instance.
  * @property {Transformer} [transformer] Node transformer.
  * @property {() => string} [createMarkdown] Markdown inserted in the plain text mode.
- * @property {(editor: LexicalEditor) => void | (() => void)} [register] Hook called with the
- * Lexical editor instance of each rich text field the component is enabled in.
+ * @property {(editor: LexicalEditor) => void | (() => void)} [register] Hook called, in the
+ * `register` phase of the Lexical extension built for the node, with the Lexical editor instance
+ * of each rich text field the component is enabled in.
  */
 
 /**

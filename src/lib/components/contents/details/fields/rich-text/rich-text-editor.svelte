@@ -43,7 +43,7 @@
     getDroppedImages,
     getPastedImages,
   } from '$lib/services/contents/fields/rich-text/images';
-  import { createLexicalNodeRegistrar } from '$lib/services/contents/fields/rich-text/lexical-node-hooks';
+  import { getLexicalNodeExtensions } from '$lib/services/contents/fields/rich-text/lexical-node-extension';
   import {
     getAvailableComponentDefs,
     getEditorComponentNames,
@@ -367,9 +367,10 @@
     window.clearTimeout(cleanupTimeout);
   });
 
-  // Call the `register` hooks of the Lexical node definitions with the editor instance once it’s
-  // initialized. Kept in a service module so it can be unit-tested.
-  const onEditorInit = $derived(createLexicalNodeRegistrar(components));
+  // Wrap the `register` hooks of the Lexical node definitions in Lexical extensions, so they run
+  // in the extensions’ register phase, while the editor is built. Kept in a service module so it
+  // can be unit-tested.
+  const extensions = $derived(getLexicalNodeExtensions(components));
 
   // While the editor holds a change made by the user, register it as a pending update: the editor
   // converts the content to Markdown with a short delay, so a save right after a change would
@@ -393,7 +394,7 @@
         {modes}
         {buttons}
         {components}
-        {onEditorInit}
+        {extensions}
         {useEmojiAutocomplete}
         {useMarkdownShortcuts}
         {minimal}

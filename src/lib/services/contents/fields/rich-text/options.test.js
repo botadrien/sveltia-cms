@@ -40,6 +40,31 @@ describe('getEditorComponentNames()', () => {
     expect(getEditorComponentNames(fieldConfig)).toEqual(['code-block', 'linked-image', 'youtube']);
   });
 
+  test('includes the components registered with `enabledByDefault` by default', () => {
+    customComponentRegistry.set('youtube', /** @type {any} */ ({}));
+    customComponentRegistry.set('callout', /** @type {any} */ ({ enabledByDefault: true }));
+    expect(getEditorComponentNames(fieldConfig)).toEqual([
+      'code-block',
+      'linked-image',
+      'youtube',
+      'callout',
+    ]);
+  });
+
+  test('keeps the `enabledByDefault` components when `editor_components` lists other components', () => {
+    customComponentRegistry.set('callout', /** @type {any} */ ({ enabledByDefault: true }));
+    expect(
+      getEditorComponentNames({ ...fieldConfig, editor_components: ['image', 'table'] }),
+    ).toEqual(['linked-image', 'table', 'callout']);
+  });
+
+  test('does not duplicate a component both listed and registered with `enabledByDefault`', () => {
+    customComponentRegistry.set('callout', /** @type {any} */ ({ enabledByDefault: true }));
+    expect(getEditorComponentNames({ ...fieldConfig, editor_components: ['x-callout'] })).toEqual([
+      'x-callout',
+    ]);
+  });
+
   test('includes `table` when listed', () => {
     expect(
       getEditorComponentNames({ ...fieldConfig, editor_components: ['image', 'table'] }),

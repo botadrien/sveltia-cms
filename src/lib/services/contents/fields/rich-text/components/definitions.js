@@ -427,7 +427,8 @@ export const getComponentDef = (name) => {
 
     const customComponentDef = isInlinePatternComponent(registeredDef)
       ? resolveInlinePatternComponent(registeredDef)
-      : /** @type {EditorComponentDefinition} */ (registeredDef);
+      : // A Lexical node definition is already in the resolved shape
+        /** @type {ResolvedEditorComponentDefinition} */ (registeredDef);
 
     // Add a prefix to the component ID to avoid conflicts with built-in components and Lexical’s
     // built-in node types, such as `code`.

@@ -994,6 +994,37 @@ describe('definitions', () => {
       expect(getComponentDef(/** @type {string} */ (result?.id))?.id).toBe('x-youtube');
     });
 
+    it('should carry the Lexical features of a definition with `node` and `transformer`', () => {
+      function LexicalNodeClass() {}
+
+      LexicalNodeClass.getType = () => 'callout';
+
+      LexicalNodeClass.clone = (node) => node;
+
+      const transformer = { type: 'multiline-element', dependencies: [LexicalNodeClass] };
+
+      const lexicalDef = {
+        id: 'callout',
+        label: 'Callout',
+        node: LexicalNodeClass,
+        transformer,
+        register: () => {},
+      };
+
+      customComponentRegistry.set('callout', lexicalDef);
+
+      const result = getComponentDef('callout');
+
+      expect(result?.id).toBe('x-callout');
+      expect(result?.label).toBe('Callout');
+      // The node class, transformer and hook are carried along as they are
+      expect(result?.node).toBe(LexicalNodeClass);
+      expect(result?.transformer).toBe(transformer);
+      expect(result?.register).toBe(lexicalDef.register);
+      // Resolving the prefixed ID again gives the same definition
+      expect(getComponentDef('x-callout')?.node).toBe(LexicalNodeClass);
+    });
+
     it('should not strip the prefix from a built-in or unknown component', () => {
       expect(getComponentDef('x-image')).toBeUndefined();
       expect(getComponentDef('x-linked-image')).toBeUndefined();

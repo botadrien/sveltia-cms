@@ -251,6 +251,11 @@ const findOutermostMatches = (string, componentDefs, regions) => {
   const codeRanges = getCodeRanges(string);
 
   componentDefs.forEach((def, order) => {
+    // A Lexical node definition has no `pattern` unless it also wants a preview
+    if (!def.pattern) {
+      return;
+    }
+
     // A pattern-based inline component is only matched where its trigger text is found, if any,
     // just like in the rich text editor
     const matches = def.inlinePattern

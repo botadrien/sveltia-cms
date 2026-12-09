@@ -994,6 +994,37 @@ describe('definitions', () => {
       expect(getComponentDef(/** @type {string} */ (result?.id))?.id).toBe('x-youtube');
     });
 
+    it('should carry the Lexical features of a node registered with CMS.registerLexicalNode()', () => {
+      function LexicalNodeClass() {}
+
+      LexicalNodeClass.getType = () => 'dsfr-alert';
+
+      LexicalNodeClass.clone = (node) => node;
+
+      const transformer = { type: 'multiline-element', dependencies: [LexicalNodeClass] };
+
+      const lexicalDef = {
+        id: 'dsfr-alert',
+        label: 'Alerte',
+        node: LexicalNodeClass,
+        transformer,
+        register: () => {},
+      };
+
+      customComponentRegistry.set('dsfr-alert', lexicalDef);
+
+      const result = getComponentDef('dsfr-alert');
+
+      expect(result?.id).toBe('x-dsfr-alert');
+      expect(result?.label).toBe('Alerte');
+      // The node class, transformer and hook are carried along as they are
+      expect(result?.node).toBe(LexicalNodeClass);
+      expect(result?.transformer).toBe(transformer);
+      expect(result?.register).toBe(lexicalDef.register);
+      // Resolving the prefixed ID again gives the same definition
+      expect(getComponentDef('x-dsfr-alert')?.node).toBe(LexicalNodeClass);
+    });
+
     it('should not strip the prefix from a built-in or unknown component', () => {
       expect(getComponentDef('x-image')).toBeUndefined();
       expect(getComponentDef('x-linked-image')).toBeUndefined();

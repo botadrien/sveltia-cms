@@ -21,7 +21,6 @@ const TRANSFORMER_TYPES = ['element', 'multiline-element', 'text-match'];
 const OPTIONAL_CHECKS = [
   ['icon', isNonEmptyString, 'a non-empty string'],
   ['trigger', (value) => ['menuitem', 'button'].includes(value), "'menuitem' or 'button'"],
-  ['enabledByDefault', (value) => typeof value === 'boolean', 'a boolean'],
   ['createNode', (value) => typeof value === 'function', 'a function'],
   ['createMarkdown', (value) => typeof value === 'function', 'a function'],
   ['pattern', (value) => value instanceof RegExp, 'a RegExp'],

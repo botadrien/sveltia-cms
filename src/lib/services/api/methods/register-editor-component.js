@@ -107,16 +107,11 @@ const validateBlockDefinition = (definition) => {
  * A component with `enabledByDefault` set to `true` is enabled in every RichText/Markdown field,
  * even when the `editor_components` option lists other components.
  * @param {CustomEditorComponentDefinition} definition Component definition.
- * @throws {TypeError} If `definition` is not an object, `id` is not a non-empty string, `label` is
- * given but not a non-empty string, `enabledByDefault` is given but not a boolean, or the other
- * options are invalid. A field-based or inline component must have `pattern` as a regular
- * expression. A field-based component must have `toBlock` as a function and `fields` as an array,
- * and the HTML options must be valid: `htmlSelector`, `fromBlockHTML` and `toBlockHTML` must be
- * given together, and `htmlSelector` must be a valid CSS selector naming the element types it
- * matches. An inline component must have `toInline` as a function, `fromInline`, `onInsert` and
- * `onEdit` must be functions if given, and `trigger` must be a non-empty string if given. A Lexical
- * node must have `node` as a Lexical node class and `transformer` as a Lexical Markdown
- * transformer.
+ * @throws {TypeError} If an option is invalid. A field-based or inline component must have
+ * `pattern` as a RegExp; a field-based component must also have `toBlock` as a function, `fields`
+ * as an array, and valid HTML options if any; an inline component must have `toInline` as a
+ * function; a Lexical node must have `node` as a Lexical node class and `transformer` as a Lexical
+ * Markdown transformer.
  * @see https://decapcms.org/docs/custom-widgets/#registereditorcomponent
  * @see https://sveltiacms.app/docs/api/editor-components
  * @see https://lexical.dev/docs/concepts/nodes

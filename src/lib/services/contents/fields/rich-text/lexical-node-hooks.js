@@ -11,14 +11,11 @@
 const isCleanup = (value) => typeof value === 'function';
 
 /**
- * Create an `onEditorInit` callback for the `TextEditor` component of `@sveltia/ui`, which calls
- * the `register` hook of the nodes registered with the `node` and `transformer` options of
- * `CMS.registerEditorComponent()` with the Lexical editor instance, e.g. to attach an overlay UI or
- * register keyboard commands.
+ * Create an `onEditorInit` callback for the `TextEditor` component of `@sveltia/ui`: it calls the
+ * `register` hook of every Lexical node definition with the editor instance, and returns a cleanup
+ * calling the cleanups the hooks returned, which the editor calls when it is disposed.
  * @param {ResolvedEditorComponentDefinition[]} components Resolved editor components.
- * @returns {(editor: LexicalEditor) => () => void} `onEditorInit` callback: it calls the `register`
- * hooks with the editor, and returns a cleanup function calling the cleanup functions the hooks
- * returned, which the editor calls when it is disposed.
+ * @returns {(editor: LexicalEditor) => () => void} `onEditorInit` callback.
  */
 export const createLexicalNodeRegistrar = (components) => {
   const defs = components.filter((component) => typeof component.register === 'function');

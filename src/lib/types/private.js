@@ -2749,28 +2749,25 @@
  */
 
 /**
- * Lexical node features of a component resolved with `getComponentDef()`. Always set for a
+ * Lexical node features of a component resolved with `getComponentDef()`: set as they are for a
  * definition registered with the `node` and `transformer` options of
- * `CMS.registerEditorComponent()`; built from the definition otherwise. Optional here so that the
+ * `CMS.registerEditorComponent()`, built from the definition otherwise. Optional so that the
  * field-based component shape stays assignable.
  * @typedef {object} ResolvedLexicalNodeFeatures
  * @property {Klass<LexicalNode>} [node] Lexical node class implementation.
  * @property {(props?: Record<string, any>) => LexicalNode} [createNode] Function to create a new
  * node instance.
  * @property {Transformer} [transformer] Node transformer.
- * @property {() => string} [createMarkdown] Function returning the Markdown inserted in the plain
- * text mode.
- * @property {(editor: LexicalEditor) => void | (() => void)} [register] Function called with the
+ * @property {() => string} [createMarkdown] Markdown inserted in the plain text mode.
+ * @property {(editor: LexicalEditor) => void | (() => void)} [register] Hook called with the
  * Lexical editor instance of each rich text field the component is enabled in.
  */
 
 /**
  * Editor component definition resolved with `getComponentDef()`. A pattern-based inline component
  * is converted to the shape of a field-based one without fields, with its own options kept in
- * `inlinePattern`. A definition with the `node` and `transformer` options (a Lexical node,
- * narrowed with `isLexicalNodeDefinition()`) is already in the resolved shape; its own `node`
- * class, `transformer` and other Lexical features are carried along, and consumed as they are by
- * the text editor.
+ * `inlinePattern`. A Lexical node definition (narrowed with `isLexicalNodeDefinition()`) is
+ * already in the resolved shape, and its Lexical features are carried along as they are.
  * @typedef {EditorComponentDefinition & { inlinePattern?: InlinePatternOptions } &
  * ResolvedLexicalNodeFeatures} ResolvedEditorComponentDefinition
  */

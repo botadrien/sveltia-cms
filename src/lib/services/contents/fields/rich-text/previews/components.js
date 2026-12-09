@@ -251,8 +251,7 @@ const findOutermostMatches = (string, componentDefs, regions) => {
   const codeRanges = getCodeRanges(string);
 
   componentDefs.forEach((def, order) => {
-    // A Lexical node definition (with `node` and `transformer`) has no `pattern` unless it also
-    // wants a preview: leave its Markdown to the renderer
+    // A Lexical node definition has no `pattern` unless it also wants a preview
     if (!def.pattern) {
       return;
     }

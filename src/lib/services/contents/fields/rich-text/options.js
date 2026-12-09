@@ -49,8 +49,6 @@ export const getEditorComponentNames = (fieldConfig) => {
     name === 'image' ? getImageComponentId({ linked, captioned }) : name,
   );
 
-  // Components registered with `enabledByDefault` are enabled in every rich text field, even when
-  // `editor_components` lists other components
   customComponentRegistry.forEach((definition, name) => {
     if (definition.enabledByDefault && !names.includes(name) && !names.includes(`x-${name}`)) {
       names.push(name);

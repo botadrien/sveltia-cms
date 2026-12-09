@@ -3007,9 +3007,8 @@
  * editor UI.
  * @property {'menuitem' | 'button'} [trigger] Trigger UI of the component. Default: `menuitem`. A
  * menu item is placed under the Insert menu, while a button is placed directly on the toolbar.
- * @property {boolean} [enabledByDefault] Whether the component is enabled in every RichText and
- * Markdown field, even when the `editor_components` option (of the field or of the
- * `field_defaults.richtext` defaults) lists other components. Default: `false`.
+ * @property {boolean} [enabledByDefault] Whether the component is enabled in every rich text
+ * field by default, even when `editor_components` lists other components. Default: `false`.
  * @property {boolean} [collapsed] Whether to collapse the object by default (`block` mode only).
  * Default: `false`.
  * @property {EditorComponentMode} [mode] Editing mode for the component. `block` (default) renders
@@ -3115,9 +3114,8 @@
  * icon](https://fontsource.org/fonts/material-symbols-outlined/glyphs) to be displayed in the
  * editor UI.
  * @property {'inline'} type Component type, which must be `inline`.
- * @property {boolean} [enabledByDefault] Whether the component is enabled in every RichText and
- * Markdown field, even when the `editor_components` option (of the field or of the
- * `field_defaults.richtext` defaults) lists other components. Default: `false`.
+ * @property {boolean} [enabledByDefault] Whether the component is enabled in every rich text
+ * field by default, even when `editor_components` lists other components. Default: `false`.
  * @property {RegExp} pattern Regular expression to find the component within a paragraph, e.g.
  * `/\[\[(?<page>[^\]]+)\]\]/` for a wikilink. A leading `^` is ignored, and so are the `g` and
  * `y` flags. Use a non-greedy quantifier, like `.+?`, or a specific character class, so the match
@@ -3168,10 +3166,8 @@
  * `transformer` options. Unlike a field-based component, which builds a form-based component from
  * `fields`, a Lexical node class is taken as is, so the node renders itself in the rich text editor
  * (WYSIWYG), e.g. a custom component whose `createDOM()` returns its actual markup. The node is
- * registered in every Markdown/RichText field where the component is enabled with the
- * `editor_components` option (or in every field if `enabledByDefault` is set), and its transformer
- * takes part in the Markdown import, export, paste and keyboard shortcuts. The component is listed
- * in the editor's Insert menu unless `trigger` is `button`.
+ * enabled like any component (via `editor_components`, or in every field with `enabledByDefault`),
+ * and its transformer takes part in the Markdown import, export, paste and keyboard shortcuts.
  * The node class must come from the same Lexical copy as the editor's (Lexical error #365), which
  * the npm build guarantees by leaving the Lexical packages to the consumer's bundler; the CDN
  * bundle ships its own Lexical copy, so a Lexical node requires the npm package.
@@ -3185,13 +3181,11 @@
  * editor UI.
  * @property {'menuitem' | 'button'} [trigger] Trigger UI of the component. Default: `menuitem`. A
  * menu item is placed under the Insert menu, while a button is placed directly on the toolbar.
- * @property {boolean} [enabledByDefault] Whether the node is enabled in every RichText and
- * Markdown field, even when the `editor_components` option (of the field or of the
- * `field_defaults.richtext` defaults) lists other components. Default: `false`.
- * @property {Klass<LexicalNode>} node Lexical node class, e.g. an `ElementNode` subclass. It has to
- * implement `static getType()`, `static clone()`, `createDOM()`, `updateDOM()`, `exportJSON()`
- * and `static importJSON()`. To support the HTML format, it also implements `importDOM` and
- * `exportDOM`.
+ * @property {boolean} [enabledByDefault] Whether the node is enabled in every rich text field by
+ * default, even when `editor_components` lists other components. Default: `false`.
+ * @property {Klass<LexicalNode>} node Lexical node class, e.g. an `ElementNode` subclass, with
+ * `static getType()`, `static clone()`, `createDOM()`, `updateDOM()`, `exportJSON()` and `static
+ * importJSON()` (plus `importDOM`/`exportDOM` for the HTML format).
  * @property {(props?: Record<string, any>) => LexicalNode} [createNode] Function creating a new
  * node instance when the component is inserted from the toolbar or the plain text mode. Default:
  * `() => new node()`.

@@ -367,10 +367,8 @@
     window.clearTimeout(cleanupTimeout);
   });
 
-  // Call the `register` hooks of the nodes registered with the `node` and `transformer` options of
-  // `CMS.registerEditorComponent()` with the Lexical editor instance once it’s initialized, e.g. to
-  // attach an overlay UI or register keyboard commands. Kept in a service module so it can be
-  // unit-tested.
+  // Call the `register` hooks of the Lexical node definitions with the editor instance once it’s
+  // initialized. Kept in a service module so it can be unit-tested.
   const onEditorInit = $derived(createLexicalNodeRegistrar(components));
 
   // While the editor holds a change made by the user, register it as a pending update: the editor

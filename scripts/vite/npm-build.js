@@ -41,23 +41,16 @@ const LIBRARY_PACKAGES = [
 ];
 
 /**
- * Pattern matching the Lexical packages (`lexical` and `@lexical/*`). Unlike the other libraries,
- * the npm build never bundles them: the node classes registered through
- * `CMS.registerEditorComponent()` come from the consumer's own Lexical copy, and a node class must
- * be identical to the class the
- * editor registered — bundling a second copy of Lexical would break that check (Lexical error #365,
- * “Type … does not match registered node with the same type”). Sharing one copy is also what makes
+ * Pattern matching the Lexical packages (`lexical` and `@lexical/*`), by their bare specifier
+ * (`@lexical/markdown`) or their resolved ID (`/…/node_modules/lexical/dist/Lexical.prod.js`, which
+ * Rolldown also passes to `external`). Unlike the other libraries, the npm build never bundles
+ * them: the node classes registered through `CMS.registerEditorComponent()` come from the
+ * consumer's own Lexical copy, and a node class must be identical to the class the editor
+ * registered — bundling a second copy would break that check (Lexical error #365, “Type … does not
+ * match registered node with the same type”). Sharing one copy is also what makes
  * `register(editor)` hooks and transformers work across packages.
  */
-const LEXICAL_PACKAGE_PATTERN = /^(?:lexical|@lexical\/.+)$/;
-/**
- * Pattern matching the *resolved* IDs of the Lexical packages, e.g.
- * `/…/node_modules/lexical/dist/Lexical.prod.js`. Rolldown also calls `external` with the resolved
- * ID (not only the bare specifier), and a Lexical copy bundled through its resolved ID would be a
- * second copy next to the consumer's own one — which is exactly what `LEXICAL_PACKAGE_PATTERN`
- * above prevents for bare specifiers.
- */
-const LEXICAL_RESOLVED_PATTERN = /node_modules\/(?:lexical|@lexical\/[^/]+)\//;
+const LEXICAL_PACKAGE_PATTERN = /(?:^|node_modules\/)(?:lexical|@lexical\/[^/]+)(?:\/|$)/;
 /**
  * All the packages the npm build leaves to the consumer’s bundler.
  */
@@ -65,15 +58,14 @@ const NPM_EXTERNAL_PACKAGES = [...SHIKI_PACKAGES, ...LIBRARY_PACKAGES];
 
 /**
  * Check whether a module is imported from one of the {@link NPM_EXTERNAL_PACKAGES} or is a Lexical
- * package, either by its bare specifier or by its resolved ID. An import with a query, like the
- * Leaflet marker icon imported with `?url`, is an asset bundled with the app.
+ * package (see {@link LEXICAL_PACKAGE_PATTERN}). An import with a query, like the Leaflet marker
+ * icon imported with `?url`, is an asset bundled with the app.
  * @param {string} id Module ID.
  * @returns {boolean} Result.
  */
 const isNpmExternal = (id) =>
   !id.includes('?') &&
   (LEXICAL_PACKAGE_PATTERN.test(id) ||
-    LEXICAL_RESOLVED_PATTERN.test(id) ||
     NPM_EXTERNAL_PACKAGES.some((name) => id === name || id.startsWith(`${name}/`)));
 
 /**
@@ -113,15 +105,7 @@ export const getNpmDependencies = async (appDependencies) => {
     // package when it depends on the package, from the CMS otherwise
     ...Object.keys({ ...appDependencies, ...uiDependencies })
       .filter((name) => LEXICAL_PACKAGE_PATTERN.test(name))
-      .map((name) => {
-        const version = uiDependencies[name] ?? appDependencies[name];
-
-        if (!version) {
-          throw new Error(`Neither the CMS nor the UI package depends on ${name}.`);
-        }
-
-        return [name, version];
-      }),
+      .map((name) => [name, uiDependencies[name] ?? appDependencies[name]]),
   ]);
 };
 

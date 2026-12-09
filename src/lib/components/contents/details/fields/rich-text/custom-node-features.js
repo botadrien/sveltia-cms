@@ -38,9 +38,8 @@ export const featureCacheMap = new Map();
  * @see https://sveltiacms.app/docs/api/editor-components
  */
 export const createLexicalNodeFeatures = (componentDef) => {
-  // A Lexical node definition (with `node` and `transformer`) brings its own node class and
-  // transformer, used as they are: the node renders itself in the editor (e.g. a custom component),
-  // instead of a form-based component built from `fields`
+  // A Lexical node definition brings its own node class and transformer, used as they are: the
+  // node renders itself in the editor, instead of a form-based component built from `fields`
   if (isLexicalNodeDefinition(componentDef)) {
     const { node: NodeClass, createNode, transformer } = componentDef;
 

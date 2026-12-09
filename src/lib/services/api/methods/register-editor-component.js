@@ -5,6 +5,7 @@ import { customComponentRegistry } from '$lib/services/api/registries';
 import { assertDefinition, assertOption, assertValid } from '$lib/services/api/validate';
 import { normalizeEditorComponentTemplates } from '$lib/services/config/templates';
 import { isInlinePatternComponent } from '$lib/services/contents/fields/rich-text/components/inline-pattern';
+import { validateLexicalNodeDefinition } from '$lib/services/contents/fields/rich-text/components/lexical-node';
 import {
   getSelectorTagNames,
   isValidSelector,
@@ -89,20 +90,31 @@ const validateBlockDefinition = (definition) => {
 
 /**
  * Register a custom rich text editor component, which can be used in RichText and Markdown fields.
- * Registering a component with the same `id` again replaces the previous one. A component with the
- * `type` option set to `inline` is a pattern-based inline component, compatible with Decap CMS,
- * which has no fields.
+ * Registering a component with the same `id` again replaces the previous one. Three shapes are
+ * supported, told apart by their options:
+ * - a field-based component, with `fields` and `toBlock`, rendered as a form in the editor;
+ * - a pattern-based inline component with the `type` option set to `inline`, compatible with Decap
+ * CMS, which has no fields;
+ * - a Lexical node with the `node` and `transformer` options, used as they are: the node renders
+ * itself in the editor (WYSIWYG) through its `createDOM()`, e.g. a custom component whose
+ * `createDOM()` returns its actual markup. Its transformer takes part in the Markdown import,
+ * export, paste and keyboard shortcuts, and its `register` hook is called with the Lexical editor
+ * instance of each rich text field the component is enabled in. The node class must come from the
+ * same Lexical copy as the editor's (see Lexical error #365), which the npm build guarantees by
+ * leaving the Lexical packages to the consumer's bundler; the CDN bundle ships its own Lexical
+ * copy, so a Lexical node requires the npm package.
+ *
+ * A component with `enabledByDefault` set to `true` is enabled in every RichText/Markdown field,
+ * even when the `editor_components` option lists other components.
  * @param {CustomEditorComponentDefinition} definition Component definition.
- * @throws {TypeError} If `definition` is not an object, `id` is not a non-empty string, `label` is
- * given but not a non-empty string, `pattern` is not a regular expression, `toPreview` is given
- * but not a function, or the other options are invalid. A field-based component must have
- * `toBlock` as a function and `fields` as an array, and the HTML options must be valid:
- * `htmlSelector`, `fromBlockHTML` and `toBlockHTML` must be given together, and `htmlSelector`
- * must be a valid CSS selector naming the element types it matches. An inline component must have
- * `toInline` as a function, `fromInline`, `onInsert` and `onEdit` must be functions if given, and
- * `trigger` must be a non-empty string if given.
+ * @throws {TypeError} If an option is invalid. A field-based or inline component must have
+ * `pattern` as a RegExp; a field-based component must also have `toBlock` as a function, `fields`
+ * as an array, and valid HTML options if any; an inline component must have `toInline` as a
+ * function; a Lexical node must have `node` as a Lexical node class and `transformer` as a Lexical
+ * Markdown transformer.
  * @see https://decapcms.org/docs/custom-widgets/#registereditorcomponent
  * @see https://sveltiacms.app/docs/api/editor-components
+ * @see https://lexical.dev/docs/concepts/nodes
  */
 const registerEditorComponent = (definition) => {
   assertOption(isObject(definition), 'registerEditorComponent', 'definition', 'an object');
@@ -114,15 +126,26 @@ const registerEditorComponent = (definition) => {
     'a non-empty string',
   );
 
-  assertDefinition(definition.pattern instanceof RegExp, 'pattern', 'a RegExp');
+  assertDefinition(
+    definition.enabledByDefault === undefined || typeof definition.enabledByDefault === 'boolean',
+    'enabledByDefault',
+    'a boolean',
+  );
 
-  if (isInlinePatternComponent(definition)) {
-    validateInlineDefinition(definition);
+  if ('node' in definition || 'transformer' in definition) {
+    // A Lexical node: `node` and `transformer` are used as they are, and `pattern` is optional
+    validateLexicalNodeDefinition(definition);
   } else {
-    validateBlockDefinition(definition);
-    // Like the configuration, the templates are written in their canonical form, e.g. `{{ slug }}`
-    // as `{{slug}}`
-    normalizeEditorComponentTemplates(definition);
+    assertDefinition(definition.pattern instanceof RegExp, 'pattern', 'a RegExp');
+
+    if (isInlinePatternComponent(definition)) {
+      validateInlineDefinition(definition);
+    } else {
+      validateBlockDefinition(definition);
+      // Like the configuration, the templates are written in their canonical form,
+      // e.g. `{{ slug }}` as `{{slug}}`
+      normalizeEditorComponentTemplates(definition);
+    }
   }
 
   customComponentRegistry.set(definition.id, definition);

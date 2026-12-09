@@ -191,6 +191,59 @@ describe('EditorComponent', () => {
   });
 });
 
+describe('createLexicalNodeFeatures with a Lexical node definition (`node` + `transformer`)', () => {
+  // eslint-disable-next-line jsdoc/require-jsdoc
+  function LexicalTestNode() {}
+
+  const lexicalDef = {
+    id: 'lexical-test-node',
+    label: 'Lexical Test Node',
+    node: LexicalTestNode,
+    transformer: { type: 'multiline-element', dependencies: [LexicalTestNode] },
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    featureCacheMap.clear();
+  });
+
+  it('should use the given node class and transformer as they are', () => {
+    const features = createLexicalNodeFeatures(/** @type {any} */ (lexicalDef));
+
+    expect(features.node).toBe(LexicalTestNode);
+    expect(features.transformer).toBe(lexicalDef.transformer);
+    // No form-based node is built
+    expect(createCustomNodeClass).not.toHaveBeenCalled();
+    expect(createTransformer).not.toHaveBeenCalled();
+  });
+
+  it('should default createNode to a new instance of the node class', () => {
+    const features = createLexicalNodeFeatures(/** @type {any} */ (lexicalDef));
+    const node = features.createNode();
+
+    expect(node).toBeInstanceOf(LexicalTestNode);
+  });
+
+  it('should keep a custom createNode', () => {
+    /**
+     * Create a node.
+     * @returns {any} Node.
+     */
+    const createNode = () => new LexicalTestNode();
+    const features = createLexicalNodeFeatures(/** @type {any} */ ({ ...lexicalDef, createNode }));
+
+    expect(features.createNode).toBe(createNode);
+  });
+
+  it('should expose the Lexical features on the EditorComponent instance', () => {
+    const component = /** @type {any} */ (new EditorComponent(/** @type {any} */ (lexicalDef)));
+
+    expect(component.node).toBe(LexicalTestNode);
+    expect(component.transformer).toBe(lexicalDef.transformer);
+    expect(typeof component.createNode).toBe('function');
+  });
+});
+
 describe('createLexicalNodeFeatures', () => {
   const mockComponentDef = {
     id: 'feature-test-component',

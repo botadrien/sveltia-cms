@@ -37,8 +37,8 @@ importers:
         specifier: ^1.5.0
         version: 1.5.0(svelte@5.60.2(@typescript-eslint/types@8.75.0))
       '@sveltia/ui':
-        specifier: ^0.99.2
-        version: 0.99.2(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)
+        specifier: github:botadrien/sveltia-ui#52c9a93ae06b8c4c1b9a892927c6e8e7e728c8a2
+        version: https://codeload.github.com/botadrien/sveltia-ui/tar.gz/52c9a93ae06b8c4c1b9a892927c6e8e7e728c8a2(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)
       '@sveltia/utils':
         specifier: ^0.13.2
         version: 0.13.2
@@ -1255,8 +1255,9 @@ packages:
     peerDependencies:
       svelte: ^5.0.0
 
-  '@sveltia/ui@0.99.2':
-    resolution: {integrity: sha512-jUEqa+1wEOIs8H6HIrshuM1vyqg1dyrsPm6zBtCvyMWmWUlAm5kjP25x/Ey9ylS5FPIa6IDStLSMgYv1jYcJ7w==}
+  '@sveltia/ui@https://codeload.github.com/botadrien/sveltia-ui/tar.gz/52c9a93ae06b8c4c1b9a892927c6e8e7e728c8a2':
+    resolution: {gitHosted: true, integrity: sha512-eZRtz5+bb1Ogae2M0/3l38vZhc4ShGlWrJAAP6NJSIeN0RzYifS69EldBOC4pm8LipIc3JJcVIPZEwezKa51GA==, tarball: https://codeload.github.com/botadrien/sveltia-ui/tar.gz/52c9a93ae06b8c4c1b9a892927c6e8e7e728c8a2}
+    version: 0.99.2
     peerDependencies:
       svelte: ^5.0.0
 
@@ -4885,7 +4886,7 @@ snapshots:
       messageformat: 4.1.0
       svelte: 5.60.2(@typescript-eslint/types@8.75.0)
 
-  '@sveltia/ui@0.99.2(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)':
+  '@sveltia/ui@https://codeload.github.com/botadrien/sveltia-ui/tar.gz/52c9a93ae06b8c4c1b9a892927c6e8e7e728c8a2(svelte@5.60.2(@typescript-eslint/types@8.75.0))(typescript@6.0.3)':
     dependencies:
       '@lexical/code-core': 0.54.0(typescript@6.0.3)
       '@lexical/dragon': 0.54.0(typescript@6.0.3)

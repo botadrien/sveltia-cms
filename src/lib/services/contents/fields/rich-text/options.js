@@ -28,7 +28,8 @@ import { supportsHTML } from '$lib/services/contents/fields/rich-text/components
  * `editor_components` option defaults to the field defaults, then all the built-in and custom
  * components. The `image` component is replaced with `linked-image` unless the `linked_images`
  * option is disabled, and with an uncaptioned variant if the `captioned_images` option is disabled,
- * e.g. `uncaptioned-linked-image`.
+ * e.g. `uncaptioned-linked-image`. Components registered with `enabledByDefault` are always
+ * enabled, even when `editor_components` lists other components.
  * @param {MarkdownField | RichTextField} fieldConfig Field configuration.
  * @returns {string[]} Component names.
  */
@@ -44,9 +45,17 @@ export const getEditorComponentNames = (fieldConfig) => {
     captioned_images: captioned = defaultConfig.captioned_images ?? true,
   } = fieldConfig;
 
-  return editorComponents.map((name) =>
+  const names = editorComponents.map((name) =>
     name === 'image' ? getImageComponentId({ linked, captioned }) : name,
   );
+
+  customComponentRegistry.forEach((definition, name) => {
+    if (definition.enabledByDefault && !names.includes(name) && !names.includes(`x-${name}`)) {
+      names.push(name);
+    }
+  });
+
+  return names;
 };
 
 /**

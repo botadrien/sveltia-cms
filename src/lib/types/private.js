@@ -1,6 +1,8 @@
 /**
  * @import { ComponentType } from 'react';
  * @import { Component } from 'svelte';
+ * @import { Klass, LexicalEditor, LexicalNode } from 'lexical';
+ * @import { Transformer } from '@lexical/markdown';
  * @import {
  * AiApiType,
  * AiModelConfig,
@@ -2747,11 +2749,28 @@
  */
 
 /**
+ * Lexical node features of a component resolved with `getComponentDef()`: set as they are for a
+ * definition registered with the `node` and `transformer` options of
+ * `CMS.registerEditorComponent()`, built from the definition otherwise. Optional so that the
+ * field-based component shape stays assignable.
+ * @typedef {object} ResolvedLexicalNodeFeatures
+ * @property {Klass<LexicalNode>} [node] Lexical node class implementation.
+ * @property {(props?: Record<string, any>) => LexicalNode} [createNode] Function to create a new
+ * node instance.
+ * @property {Transformer} [transformer] Node transformer.
+ * @property {() => string} [createMarkdown] Markdown inserted in the plain text mode.
+ * @property {(editor: LexicalEditor) => void | (() => void)} [register] Hook called, in the
+ * `register` phase of the Lexical extension built for the node, with the Lexical editor instance
+ * of each rich text field the component is enabled in.
+ */
+
+/**
  * Editor component definition resolved with `getComponentDef()`. A pattern-based inline component
  * is converted to the shape of a field-based one without fields, with its own options kept in
- * `inlinePattern`.
- * @typedef {EditorComponentDefinition & { inlinePattern?: InlinePatternOptions }}
- * ResolvedEditorComponentDefinition
+ * `inlinePattern`. A Lexical node definition (narrowed with `isLexicalNodeDefinition()`) is
+ * already in the resolved shape, and its Lexical features are carried along as they are.
+ * @typedef {EditorComponentDefinition & { inlinePattern?: InlinePatternOptions } &
+ * ResolvedLexicalNodeFeatures} ResolvedEditorComponentDefinition
  */
 
 /**

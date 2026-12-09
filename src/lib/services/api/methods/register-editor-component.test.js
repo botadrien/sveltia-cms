@@ -1,5 +1,6 @@
 /* eslint-disable jsdoc/require-jsdoc */
 
+import { ElementNode } from 'lexical';
 import { describe, expect, test, vi } from 'vitest';
 
 import { preloadImmutable } from '$lib/services/api/immutable';
@@ -357,6 +358,99 @@ describe('CMS.registerEditorComponent()', () => {
       expect(() =>
         registerEditorComponent({ ...inlineDefinition, pattern: /** @type {any} */ ('x') }),
       ).toThrow('The `definition.pattern` must be a RegExp');
+    });
+  });
+
+  describe('Lexical node definitions (`node` + `transformer`)', () => {
+    class TestNode extends ElementNode {
+      static getType() {
+        return 'test-node';
+      }
+
+      static clone(node) {
+        return new TestNode(node.__key);
+      }
+    }
+
+    const lexicalDefinition = {
+      id: 'test-node',
+      label: 'Test Node',
+      node: TestNode,
+      transformer: { type: 'multiline-element', dependencies: [TestNode] },
+    };
+
+    test('registers a valid Lexical node definition, without `pattern`', () => {
+      expect(() => registerEditorComponent(lexicalDefinition)).not.toThrow();
+    });
+
+    test('accepts all the optional options, including `enabledByDefault`', () => {
+      expect(() =>
+        registerEditorComponent({
+          ...lexicalDefinition,
+          id: 'full-node',
+          icon: 'warning',
+          trigger: 'button',
+          enabledByDefault: true,
+          createNode: () => new TestNode(),
+          createMarkdown: () => ':::test\n:::',
+          pattern: /^:::test/,
+          toPreview: () => 'preview',
+          register: () => () => {},
+        }),
+      ).not.toThrow();
+    });
+
+    test('throws if `enabledByDefault` is not a boolean', () => {
+      expect(() =>
+        // @ts-ignore
+        registerEditorComponent({ ...lexicalDefinition, enabledByDefault: 'yes' }),
+      ).toThrow('The `definition.enabledByDefault` must be a boolean');
+    });
+
+    test('throws if `node` is not a Lexical node class', () => {
+      function NotANode() {}
+
+      expect(() => registerEditorComponent({ ...lexicalDefinition, node: NotANode })).toThrow(
+        'The `definition.node` must be a Lexical node class',
+      );
+      // @ts-ignore
+      expect(() => registerEditorComponent({ ...lexicalDefinition, node: 'node' })).toThrow(
+        TypeError,
+      );
+      // @ts-ignore
+      expect(() => registerEditorComponent({ ...lexicalDefinition, node: undefined })).toThrow(
+        TypeError,
+      );
+    });
+
+    test('throws if `transformer` is not a Lexical Markdown transformer', () => {
+      // @ts-ignore
+      expect(() => registerEditorComponent({ ...lexicalDefinition, transformer: {} })).toThrow(
+        'The `definition.transformer` must be a Lexical Markdown transformer',
+      );
+      expect(() =>
+        // @ts-ignore
+        registerEditorComponent({ ...lexicalDefinition, transformer: { type: 'unknown' } }),
+      ).toThrow(TypeError);
+      // @ts-ignore
+      expect(() =>
+        registerEditorComponent({ ...lexicalDefinition, transformer: undefined }),
+      ).toThrow(TypeError);
+    });
+
+    test.each([
+      ['icon', 42],
+      ['trigger', 'link'],
+      ['createNode', 'create'],
+      ['createMarkdown', 'md'],
+      ['pattern', ':::'],
+      ['toPreview', 'preview'],
+      ['register', 'register'],
+    ])('throws if `%s` is invalid', (name, value) => {
+      expect(() =>
+        // @ts-ignore
+        registerEditorComponent({ ...lexicalDefinition, [name]: value }),
+      ).toThrow(`The \`definition.${name}\` must be`);
     });
   });
 });

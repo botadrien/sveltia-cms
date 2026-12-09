@@ -15,7 +15,8 @@ import { SvelteMap } from 'svelte/reactivity';
  */
 
 /**
- * Custom components registered using the `CMS.registerEditorComponent` API.
+ * Custom components registered using the `CMS.registerEditorComponent` API: field-based,
+ * pattern-based inline, and Lexical node definitions.
  * @type {Map<string, CustomEditorComponentDefinition>}
  * @see https://decapcms.org/docs/custom-widgets/#registereditorcomponent
  * @see https://sveltiacms.app/docs/api/editor-components
